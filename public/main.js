@@ -1,0 +1,85 @@
+const socket = io();
+const clientotal = document.getElementById('total-clients');
+
+const messageTone = new Audio('/public_message-tone.mp3');
+const messageContainer = document.getElementById('message-container')
+const nameInput = document.getElementById('name-input')
+const messageForm = document.getElementById('message-form');
+const messageInput = document.getElementById('message-input');
+
+messageForm.addEventListener('submit',(e)=>{
+    e.preventDefault();
+    sendMessage();
+   
+})
+
+socket.on('clients-total',(data)=>{
+    clientotal.innerHTML = `total clients ${data}`
+})
+
+function sendMessage(){
+    console.log("message ",messageInput.value)
+    if(messageInput.value== "") return;
+    const data = {
+        name: nameInput.value,
+        message: messageInput.value,
+        dateTime: new Date(),
+    }
+    socket.emit('message',data);
+     addUimessage(true,data);
+     messageInput.value =  ''
+}
+
+socket.on('chat-message',(data)=>{
+    messageTone.play();
+   addUimessage(false,data);
+})
+
+function addUimessage(isownMessage,data){
+    feedbackClear();
+     console.log("addui",addUimessage);
+    const elememt = ` <li class="${isownMessage ? 'message-right' : 'message-left'}">
+                <p class="message">
+                    ${data.message};
+                    <span> ${data.name} ▶️ ${moment(data.dateTime)}</span>
+                </p>
+            </li>`
+messageContainer.innerHTML +=elememt
+scrollToBottom();
+}
+
+function scrollToBottom(){
+     messageContainer.scrollTo(0,messageContainer.scrollHeight);
+}
+
+messageInput.addEventListener('focus',(e)=>{
+  socket.emit('feedback',{
+    feedback: `🖋️ ${nameInput.value} is typing a message`
+  })
+})
+
+messageInput.addEventListener('keyPress',(e)=>{
+  socket.emit('feedback',{
+    feedback: `🖋️ ${nameInput.value} is typing a message`
+  })
+})
+
+messageInput.addEventListener('blur',(e)=>{})
+
+socket.on('feedback',(data)=>{
+    feedbackClear();
+    const elememt = `
+     <li class="message-feedback">
+             <p class="feedback" id="feedback">
+               ${data.feedback}
+             </p>
+            </li>
+    `
+    messageContainer.innerHTML+=elememt
+})
+
+function feedbackClear(){
+    document.querySelectorAll('li.message-feedback').forEach((elememt)=>{
+        elememt.parentNode.removeChild(elememt)
+    })
+}
