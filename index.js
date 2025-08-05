@@ -4,7 +4,7 @@ const PORT = process.env.PORT || 3001
 const path = require('path');
 const { Socket } = require('socket.io');
 
-const server =app.listen(PORT,()=> console.log(`your server is running on port ${PORT}`));
+const server =app.listen(PORT,()=> console.log(`your server is running on this port ${PORT}`));
 const io = require('socket.io')(server)
 
 
